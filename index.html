@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The 7 Layers Before We Act or Speak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0d0f14; --bg-card:#141720; --bg-elevated:#1c2030; --border:rgba(255,255,255,0.08);
+  --text:#eef0f4; --text-muted:#8b91a3;
+  --font-display:'Sora',sans-serif; --font-body:'Inter',sans-serif; --font-mono:'JetBrains Mono',monospace;
+  --accent:#f0b429; --accent-rgb:240,180,41;      /* Royal Gold - primary, safe as body text */
+  --accent2:#dc2626; --accent2-rgb:220,38,38;     /* Crimson - headings/borders only */
+  --accent3:#2563eb; --accent3-rgb:37,99,235;     /* Sapphire - headings/borders only */
+  --green:#65a30d; --green-rgb:101,163,13;
+  --quad-arrow:#ef4444;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{background:var(--bg); color:var(--text); font-family:var(--font-body); line-height:1.65; font-size:16px;}
+h1,h2,h3{font-family:var(--font-display);}
+a{color:inherit;}
+.container{max-width:760px; margin:0 auto; padding:0 24px;}
+.section-inner{max-width:760px; margin:0 auto; padding:0 24px;}
+section{padding:70px 0; border-bottom:1px solid var(--border);}
+.section-label{font-family:var(--font-mono); color:var(--accent3); font-size:12px; letter-spacing:0.1em; text-transform:uppercase; display:block; margin-bottom:10px;}
+h2{font-size:28px; margin-bottom:18px; line-height:1.25;}
+p{margin-bottom:16px; color:var(--text);}
+.muted{color:var(--text-muted);}
+
+/* ---------- Reading bar ---------- */
+#reading-bar{position:fixed; top:0; left:0; right:0; height:4px; z-index:999; background:transparent; pointer-events:none;}
+#reading-bar-fill{height:100%; width:0%; background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3)); background-size:200% 100%; animation:bar-shimmer 3s linear infinite; transition:width .15s ease-out; border-radius:0 2px 2px 0; box-shadow:0 0 8px var(--accent);}
+@keyframes bar-shimmer{0%{background-position:0% 0%;}100%{background-position:200% 0%;}}
+
+/* ---------- Topbar ---------- */
+#topbar{position:fixed; top:4px; left:0; right:0; height:56px; background:rgba(13,15,20,0.85); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); z-index:180; display:flex; align-items:center; padding:0 16px; gap:12px;}
+#menu-btn{display:none; background:none; border:none; color:var(--text); font-size:22px; cursor:pointer; min-width:44px; min-height:44px;}
+#topbar-title{font-family:var(--font-mono); font-size:13px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.topbar-actions{display:flex; align-items:center; gap:6px; margin-left:auto;}
+.topbar-btn{background:none; border:1px solid var(--border); color:var(--text-muted); border-radius:10px; min-width:40px; min-height:40px; cursor:pointer; font-size:16px; display:flex; align-items:center; justify-content:center;}
+.topbar-btn:hover{color:var(--accent); border-color:var(--accent);}
+.topbar-btn.active{color:var(--accent); border-color:var(--accent); background:rgba(var(--accent-rgb),0.1);}
+#search-wrap{position:relative;}
+#search-input{background:var(--bg-elevated); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:8px 12px; font-size:13px; width:120px; min-height:40px;}
+#search-results{position:absolute; top:48px; right:0; width:260px; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; max-height:320px; overflow-y:auto; display:none; z-index:250;}
+#search-results.visible{display:block;}
+.search-result{display:block; padding:10px 14px; font-size:13px; color:var(--text-muted); border-bottom:1px solid var(--border); cursor:pointer;}
+.search-result:hover{color:var(--accent); background:rgba(var(--accent-rgb),0.06);}
+
+/* ---------- Sidebar ---------- */
+#sidebar{position:fixed; top:0; left:0; width:280px; height:100vh; background:var(--bg-card); border-right:1px solid var(--border); display:flex; flex-direction:column; z-index:200; transform:translateX(-100%); transition:transform .3s cubic-bezier(.4,0,.2,1);}
+#sidebar.open{transform:translateX(0);}
+.sb-header{padding:24px 20px 16px;}
+.sb-emoji{font-size:32px; color:var(--accent);}
+.sb-title{font-family:var(--font-display); font-weight:700; font-size:16px; margin:8px 0 2px;}
+.sb-subtitle{font-family:var(--font-mono); font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.08em;}
+.sb-progress-wrap{padding:0 20px 16px;}
+.sb-progress-label{font-size:11px; color:var(--text-muted); display:flex; justify-content:space-between; margin-bottom:6px;}
+.sb-progress-track{height:3px; background:var(--border); border-radius:2px; overflow:hidden;}
+.sb-progress-fill{height:100%; width:0%; background:linear-gradient(90deg,var(--accent),var(--accent3)); transition:width .15s;}
+#sb-nav{flex:1; overflow-y:auto; padding-bottom:16px;}
+.sb-group{font-family:var(--font-mono); font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.08em; padding:14px 20px 6px;}
+.sb-link{display:flex; align-items:center; gap:10px; padding:10px 20px 10px 18px; color:var(--text-muted); text-decoration:none; font-size:13.5px; border-left:3px solid transparent; transition:all .18s; cursor:pointer; min-height:44px;}
+.sb-link:hover{color:var(--text); background:rgba(var(--accent-rgb),.05); border-left-color:var(--text-muted);}
+.sb-link.active{color:var(--accent); border-left-color:var(--accent); background:rgba(var(--accent-rgb),.1); font-weight:700;}
+.sb-icon{font-size:15px;}
+.sb-link-text{flex:1;}
+.sb-section-num{font-family:var(--font-mono); font-size:10px; opacity:.5;}
+.sb-time{font-family:var(--font-mono); font-size:9px; color:var(--text-muted); opacity:.6; white-space:nowrap;}
+.sb-footer{padding:14px 20px; font-size:10px; color:var(--text-muted); border-top:1px solid var(--border);}
+#sb-overlay{position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:199; opacity:0; transition:opacity .3s; pointer-events:none;}
+#sb-overlay.visible{opacity:1; pointer-events:auto;}
+
+#main{margin-left:0; padding-top:64px;}
+
+/* ---------- Floating pill ---------- */
+#float-pill{position:fixed; bottom:20px; right:20px; background:var(--bg-card); border:1px solid var(--border); border-radius:30px; padding:8px 16px 8px 8px; display:flex; align-items:center; gap:8px; z-index:150; opacity:0; transform:translateY(20px); transition:all .3s; pointer-events:none;}
+#float-pill.visible{opacity:1; transform:translateY(0); pointer-events:auto;}
+#pill-ring{width:32px; height:32px;}
+#pill-text{font-size:11px; font-family:var(--font-mono); color:var(--text-muted);}
+#back-to-top{position:fixed; bottom:20px; right:20px; width:44px; height:44px; border-radius:50%; background:var(--accent); color:var(--bg); border:none; font-size:18px; cursor:pointer; display:none; align-items:center; justify-content:center; z-index:151; box-shadow:0 4px 14px rgba(0,0,0,.4);}
+#back-to-top.visible{display:flex;}
+
+/* ---------- Hero ---------- */
+.hero{position:relative; padding:90px 0 60px; text-align:center; overflow:hidden; background:radial-gradient(circle at 50% 0%, rgba(var(--accent-rgb),0.15), transparent 60%);}
+.hero::before{content:''; position:absolute; inset:0; background-image:radial-gradient(rgba(255,255,255,0.04) 1px, transparent 1px); background-size:22px 22px; mask-image:radial-gradient(ellipse at center, black 30%, transparent 75%);}
+.hero-content{position:relative; z-index:2;}
+.hero-eyebrow{font-family:var(--font-mono); font-size:12px; color:var(--accent3); letter-spacing:.15em; text-transform:uppercase;}
+.hero h1{font-size:38px; margin:16px 0 14px; text-shadow:0 0 60px rgba(var(--accent-rgb),0.35); line-height:1.15;}
+.hero-tagline{font-size:17px; color:var(--text-muted); max-width:520px; margin:0 auto;}
+.hero-meta{margin:18px 0 24px; display:flex; justify-content:center; gap:12px; flex-wrap:wrap;}
+.read-time-pill{font-family:var(--font-mono); font-size:11px; color:var(--accent); background:rgba(var(--accent-rgb),.1); border:1px solid rgba(var(--accent-rgb),.3); border-radius:20px; padding:4px 14px; letter-spacing:.08em; text-transform:uppercase;}
+.stat-pill{font-family:var(--font-mono); font-size:11px; color:var(--accent3); background:rgba(var(--accent3-rgb),.1); border:1px solid rgba(var(--accent3-rgb),.3); border-radius:20px; padding:4px 14px;}
+
+/* ---------- Pull quote / stat cards ---------- */
+.pull-quote{border-left:4px solid var(--accent); background:var(--bg-card); padding:22px 24px; border-radius:0 14px 14px 0; font-family:var(--font-display); font-size:19px; font-weight:600; margin:28px 0; font-style:italic;}
+.stat-card{background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:20px 22px; margin:24px 0; border-top:3px solid var(--accent2);}
+.stat-num{font-family:var(--font-display); font-size:32px; font-weight:800; color:var(--accent2);}
+
+/* ---------- Misconception callout ---------- */
+.callout{background:var(--bg-card); border:1px solid var(--border); border-left:4px solid var(--accent3); border-radius:0 14px 14px 0; padding:18px 22px; margin-top:20px;}
+.callout-label{font-family:var(--font-mono); font-size:11px; color:var(--accent3); text-transform:uppercase; letter-spacing:.08em; display:block; margin-bottom:6px;}
+
+/* ---------- Step diagram (Section 03) ---------- */
+.step-diagram{position:relative; margin-top:20px;}
+.step-item{position:relative; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:20px 22px; margin-bottom:0; cursor:pointer;}
+.step-item + .step-item{margin-top:0;}
+.step-connector{width:2px; height:22px; background:linear-gradient(var(--accent),var(--accent3)); margin-left:37px;}
+.step-head{display:flex; align-items:center; gap:14px;}
+.step-num{flex:0 0 44px; height:44px; border-radius:50%; background:rgba(var(--accent-rgb),.12); border:2px solid var(--accent); color:var(--accent); font-family:var(--font-mono); font-weight:700; display:flex; align-items:center; justify-content:center; font-size:16px;}
+.step-title{flex:1;}
+.step-title h3{font-size:16px; margin-bottom:2px;}
+.step-title span{font-family:var(--font-mono); font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.06em;}
+.step-chevron{font-size:14px; color:var(--text-muted); transition:transform .25s;}
+.step-item[aria-expanded="true"] .step-chevron{transform:rotate(180deg); color:var(--accent);}
+.step-body{max-height:0; overflow:hidden; transition:max-height .35s ease, padding .25s ease;}
+.step-body.open{max-height:600px; padding-top:16px;}
+.step-body p{color:var(--text-muted); font-size:14.5px;}
+
+/* ---------- Deep mechanics flow cards ---------- */
+.flow-wrap{display:flex; flex-direction:column; gap:0; margin-top:20px;}
+.flow-card{background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:18px 20px;}
+.flow-arrow{text-align:center; color:var(--accent2); font-size:20px; padding:4px 0;}
+
+/* ---------- Action grid (Section 05) ---------- */
+.action-grid{display:grid; grid-template-columns:1fr; gap:16px; margin-top:20px;}
+.action-card{background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:20px;}
+.action-icon{font-size:22px; margin-bottom:8px; display:block;}
+.action-title{font-weight:700; font-size:15px; margin-bottom:6px;}
+.action-card p{font-size:14px; color:var(--text-muted); margin-bottom:8px;}
+.applies-to-tag{font-family:var(--font-mono); font-size:10px; color:var(--accent3); text-decoration:none; border:1px solid rgba(var(--accent3-rgb),.35); border-radius:20px; padding:3px 10px; display:inline-block;}
+.checklist-box{background:rgba(var(--green-rgb),.08); border:1px solid rgba(var(--green-rgb),.3); border-radius:16px; padding:20px 22px; margin-top:24px;}
+.checklist-box h4{color:var(--green); font-size:14px; margin-bottom:10px; font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.06em;}
+.checklist-box ul{list-style:none;}
+.checklist-box li{padding:6px 0 6px 26px; position:relative; font-size:14px; color:var(--text-muted);}
+.checklist-box li::before{content:'✓'; position:absolute; left:0; color:var(--green); font-weight:700;}
+
+/* ---------- Benefits / consequences ---------- */
+.bc-grid{display:grid; grid-template-columns:1fr; gap:16px; margin:20px 0;}
+.bc-card{border-radius:16px; padding:20px; border-top:3px solid;}
+.bc-good{background:rgba(var(--green-rgb),.06); border-top-color:var(--green);}
+.bc-bad{background:rgba(var(--accent2-rgb),.06); border-top-color:var(--accent2);}
+.bc-card h4{font-size:14px; margin-bottom:10px; font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.05em;}
+.bc-good h4{color:var(--green);} .bc-bad h4{color:var(--accent2);}
+.bc-card ul{padding-left:18px; font-size:14px; color:var(--text-muted);}
+.bc-card li{margin-bottom:8px;}
+
+/* ---------- Dos and Don'ts ---------- */
+.dd-grid{display:grid; grid-template-columns:1fr; gap:16px; margin-top:20px;}
+.dd-col{border-left:4px solid; padding:18px 20px; background:var(--bg-card); border-radius:0 14px 14px 0;}
+.dd-do{border-left-color:var(--green);}
+.dd-dont{border-left-color:var(--accent2);}
+.dd-col h4{font-family:var(--font-mono); font-size:13px; text-transform:uppercase; margin-bottom:12px;}
+.dd-do h4{color:var(--green);} .dd-dont h4{color:var(--accent2);}
+.dd-item{margin-bottom:14px; font-size:14px;}
+.dd-item strong{display:block; margin-bottom:3px;}
+.dd-item span{color:var(--text-muted); font-size:13px;}
+
+/* ---------- Story cards ---------- */
+.story-grid{display:grid; grid-template-columns:1fr; gap:16px; margin-top:20px;}
+.story-card{background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:20px;}
+.story-card-header{display:flex; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap;}
+.story-avatar{font-size:24px;}
+.story-name{font-family:var(--font-display); font-weight:700; font-size:16px;}
+.story-trait{font-family:var(--font-mono); font-size:10px; color:var(--accent); background:rgba(var(--accent-rgb),.1); border-radius:20px; padding:3px 10px; text-transform:uppercase;}
+#section-09 .story-card:hover, #section-09 .story-card.open{border-color:var(--accent3);}
+.story-hook{font-size:14px; color:var(--text-muted); margin-bottom:10px;}
+.story-toggle{background:none; border:none; cursor:pointer; font-family:var(--font-mono); font-size:12px; color:var(--accent); padding:8px 0; text-align:left; min-height:44px;}
+.story-full{max-height:0; overflow:hidden; transition:max-height .3s ease, padding .2s ease; font-size:14.5px; color:var(--text-muted);}
+.story-full.open{max-height:2000px; padding-top:8px;}
+
+/* ---------- Charts ---------- */
+.chart-wrap{background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:20px; margin-top:24px;}
+canvas{max-width:100%;}
+
+/* ---------- Quiz ---------- */
+#quiz-progress-bar{display:flex; align-items:center; gap:10px; font-family:var(--font-mono); font-size:13px; color:var(--text-muted); margin:20px 0;}
+#quiz-score-display{color:var(--accent); font-weight:600;}
+.quiz-progress-sep{opacity:.5;}
+.quiz-card{padding:26px 22px; border-radius:20px; background:var(--bg-card); border:1px solid var(--border);}
+.quiz-q-text{font-family:var(--font-display); font-weight:700; font-size:19px; line-height:1.35; margin-bottom:22px;}
+.quiz-options{display:flex; flex-direction:column; gap:12px;}
+.quiz-option{text-align:left; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:14px; padding:14px 16px; min-height:44px; cursor:pointer; font-family:inherit; font-size:15px; transition:border-color .15s, background .15s;}
+.quiz-option:hover:not(:disabled){border-color:var(--accent3);}
+.quiz-option:disabled{cursor:default;}
+.quiz-option.correct{border-color:var(--green); color:var(--green);}
+.quiz-option.selected.wrong{border-color:var(--accent2); color:var(--accent2);}
+#quiz-nav{display:flex; justify-content:space-between; gap:12px; margin-top:22px;}
+.quiz-nav-btn{font-family:var(--font-mono); font-size:13px; font-weight:600; border-radius:12px; padding:12px 22px; cursor:pointer; min-height:44px; background:none; border:1px solid var(--border); color:var(--text-muted);}
+.quiz-nav-btn[disabled]{opacity:.35; cursor:not-allowed;}
+.quiz-nav-btn-primary{background:var(--accent); border-color:var(--accent); color:var(--bg);}
+.quiz-nav-btn-primary[disabled]{background:rgba(var(--accent-rgb),.35); border-color:transparent; color:rgba(0,0,0,.4);}
+#quiz-complete{display:none; background:var(--bg-card); border:1px solid var(--border); border-radius:20px; padding:30px 24px; text-align:center;}
+#quiz-complete.visible{display:block;}
+#quiz-complete .final-score{font-family:var(--font-display); font-size:40px; font-weight:800; color:var(--accent); margin:10px 0;}
+.review-item{text-align:left; background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin-top:12px; font-size:13.5px; color:var(--text-muted);}
+.review-item strong{color:var(--text); display:block; margin-bottom:4px; font-size:14px;}
+#retake-btn{margin-top:20px; background:var(--accent); color:var(--bg); border:none; border-radius:12px; padding:12px 26px; font-family:var(--font-mono); font-weight:700; cursor:pointer; min-height:44px;}
+
+/* ---------- Key takeaway ---------- */
+.takeaway-banner{background:linear-gradient(135deg, rgba(var(--accent-rgb),.15), rgba(var(--accent3-rgb),.12)); border:1px solid var(--border); border-radius:24px; padding:36px 26px; margin-top:10px;}
+.takeaway-item{display:flex; gap:14px; margin-bottom:20px;}
+.takeaway-num{flex:0 0 32px; height:32px; border-radius:50%; background:var(--accent); color:var(--bg); font-family:var(--font-mono); font-weight:800; display:flex; align-items:center; justify-content:center; font-size:14px;}
+.takeaway-item p{margin-bottom:0; font-size:15px;}
+
+/* ---------- Disclaimer ---------- */
+.disclaimer-card{background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:22px; font-size:13.5px; color:var(--text-muted);}
+.disclaimer-card ul{padding-left:18px; margin-top:8px;}
+.disclaimer-card li{margin-bottom:6px;}
+
+@media (min-width:861px){
+  #menu-btn{display:none;}
+  #sidebar{transform:translateX(0);}
+  #main{margin-left:280px;}
+  #sb-overlay{display:none;}
+  .action-grid{grid-template-columns:1fr 1fr;}
+  .bc-grid{grid-template-columns:1fr 1fr;}
+  .dd-grid{grid-template-columns:1fr 1fr;}
+  .story-grid{grid-template-columns:1fr 1fr;}
+}
+@media (max-width:860px){
+  #menu-btn{display:flex; align-items:center; justify-content:center;}
+  #search-input{width:90px;}
+}
+@media (max-width:480px){
+  .hero h1{font-size:28px;}
+  #topbar-title{max-width:38vw;}
+}
+
+@media print{
+  #sidebar,#topbar,#reading-bar,#float-pill,#back-to-top,#sb-overlay{display:none !important;}
+  #main{margin-left:0 !important; padding-top:0 !important;}
+  section{break-inside:avoid; border-bottom:none;}
+}
+</style>
+</head>
+<body>
+
+<div id="reading-bar" aria-hidden="true"><div id="reading-bar-fill"></div></div>
+
+<div id="sb-overlay"></div>
+<aside id="sidebar">
+  <div class="sb-header">
+    <div class="sb-emoji">🕊️</div>
+    <div class="sb-title">The 7 Layers Before We Act or Speak</div>
+    <div class="sb-subtitle">Biblical Framework</div>
+  </div>
+  <div class="sb-progress-wrap">
+    <div class="sb-progress-label"><span>Reading Progress</span><span id="sb-progress-pct">0%</span></div>
+    <div class="sb-progress-track"><div class="sb-progress-fill" id="sb-progress-fill"></div></div>
+  </div>
+  <nav id="sb-nav">
+    <div class="sb-group">Foundation</div>
+    <a class="sb-link" href="#section-01" data-section-id="section-01"><span class="sb-icon">💡</span><span class="sb-link-text">Why It Matters</span><span class="sb-section-num">01</span><span class="sb-time" id="time-section-01"></span></a>
+    <a class="sb-link" href="#section-02" data-section-id="section-02"><span class="sb-icon">📖</span><span class="sb-link-text">What Are the Layers?</span><span class="sb-section-num">02</span><span class="sb-time" id="time-section-02"></span></a>
+    <div class="sb-group">The Framework</div>
+    <a class="sb-link" href="#section-03" data-section-id="section-03"><span class="sb-icon">🧩</span><span class="sb-link-text">The 7 Layers</span><span class="sb-section-num">03</span><span class="sb-time" id="time-section-03"></span></a>
+    <a class="sb-link" href="#section-04" data-section-id="section-04"><span class="sb-icon">⚙️</span><span class="sb-link-text">How It Works</span><span class="sb-section-num">04</span><span class="sb-time" id="time-section-04"></span></a>
+    <a class="sb-link" href="#section-05" data-section-id="section-05"><span class="sb-icon">🛠️</span><span class="sb-link-text">Applying It Daily</span><span class="sb-section-num">05</span><span class="sb-time" id="time-section-05"></span></a>
+    <div class="sb-group">Weighing It</div>
+    <a class="sb-link" href="#section-06" data-section-id="section-06"><span class="sb-icon">⚖️</span><span class="sb-link-text">Benefits & Consequences</span><span class="sb-section-num">06</span><span class="sb-time" id="time-section-06"></span></a>
+    <a class="sb-link" href="#section-07" data-section-id="section-07"><span class="sb-icon">✅</span><span class="sb-link-text">Dos & Don'ts</span><span class="sb-section-num">07</span><span class="sb-time" id="time-section-07"></span></a>
+    <div class="sb-group">Living Examples</div>
+    <a class="sb-link" href="#section-08" data-section-id="section-08"><span class="sb-icon">👤</span><span class="sb-link-text">Biblical Examples</span><span class="sb-section-num">08</span><span class="sb-time" id="time-section-08"></span></a>
+    <a class="sb-link" href="#section-09" data-section-id="section-09"><span class="sb-icon">🏛️</span><span class="sb-link-text">Ministries Teaching It</span><span class="sb-section-num">09</span><span class="sb-time" id="time-section-09"></span></a>
+    <div class="sb-group">Reflect</div>
+    <a class="sb-link" href="#section-10" data-section-id="section-10"><span class="sb-icon">📝</span><span class="sb-link-text">Quiz</span><span class="sb-section-num">10</span><span class="sb-time" id="time-section-10"></span></a>
+    <a class="sb-link" href="#section-11" data-section-id="section-11"><span class="sb-icon">🎯</span><span class="sb-link-text">Key Takeaways</span><span class="sb-section-num">11</span><span class="sb-time" id="time-section-11"></span></a>
+    <a class="sb-link" href="#section-12" data-section-id="section-12"><span class="sb-icon">📚</span><span class="sb-link-text">Sources</span><span class="sb-section-num">12</span><span class="sb-time" id="time-section-12"></span></a>
+  </nav>
+  <div class="sb-footer">"Be swift to hear, slow to speak, slow to wrath." — James 1:19 (KJV)</div>
+</aside>
+
+<div id="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <span id="topbar-title">The 7 Layers Before We Act or Speak</span>
+  <div class="topbar-actions">
+    <button class="topbar-btn" id="listen-btn" aria-label="Listen to guide aloud">🔊</button>
+    <button class="topbar-btn" id="print-btn" aria-label="Print or save as PDF">🖨️</button>
+    <div id="search-wrap">
+      <input id="search-input" type="text" placeholder="Search…" aria-label="Search guide">
+      <div id="search-results"></div>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+
+  <div class="hero">
+    <div class="hero-content container">
+      <span class="hero-eyebrow">A Biblical Framework for Self-Control</span>
+      <h1>The 7 Layers Before We Act or Speak</h1>
+      <p class="hero-tagline">Between the moment something happens and the moment you react, there are seven hidden layers. Learn them, and you gain the split-second you need to choose grace over regret.</p>
+      <div class="hero-meta">
+        <span class="read-time-pill" id="total-read-time">⏱ Calculating...</span>
+        <span class="stat-pill">7 Layers · 15-Question Quiz</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 01 -->
+  <section id="section-01">
+    <div class="section-inner">
+      <span class="section-label">Section 01</span>
+      <h2>Why This Matters</h2>
+      <p>Most of the pain we cause other people doesn't come from evil plans. It comes from a reaction we didn't understand happening inside us. A tired parent snaps at a child. A stressed employee fires off an angry email. A tired spouse says something cruel over dinner. In almost every case, the person didn't choose to hurt someone. They simply didn't see the layers stacking up underneath the moment.</p>
+      <p>God did not design you to be a robot that reacts the instant something touches a nerve. He built a gap into your design — a small window between stimulus and response. Scripture calls this wisdom and self-control. Modern research calls it emotional regulation. Both are describing the same seven-layer chain this guide will walk through, piece by piece.</p>
+      <div class="pull-quote">"He that hath no rule over his own spirit is like a city that is broken down, and without walls." — Proverbs 25:28 (KJV)</div>
+      <p>Think of these seven layers like the water pipes hidden inside your house's walls. You never see them, but every time you turn on a faucet, the water traveled through all of them first. In the same way, every word you speak and every action you take already traveled through seven hidden layers before it reached your mouth or your hands. If one pipe is clogged — say, you skipped a meal, or an old wound got touched — the water that comes out the other end will be affected, even though you never noticed the blockage.</p>
+      <div class="stat-card" data-source="American Psychological Association, Stress in America, 2023">
+        <div class="stat-num">77%</div>
+        <p style="margin-bottom:0;" class="muted">of adults report that stress affects their physical body enough to change how they react to others day to day.</p>
+      </div>
+      <p>The goal of this guide isn't to help you suppress every feeling. It's to help you see the chain clearly enough that you can find the Pause Button before your words do damage you can't take back. Once you can name each layer as it happens, you stop being controlled by a process you never understood — and you start partnering with the free will God gave you.</p>
+    </div>
+  </section>
+
+  <!-- SECTION 02 -->
+  <section id="section-02">
+    <div class="section-inner">
+      <span class="section-label">Section 02</span>
+      <h2>What Are the 7 Layers?</h2>
+      <p>The 7 Layers is a way of describing everything that happens inside you, in order, between the instant something occurs in the world and the instant you act or speak in response. It starts with what God built into you before you were born, moves through your body's condition and your life story, passes through your senses and your gut reaction, and ends at the one layer where you actually get to choose: the Pause Button. Each layer feeds the next one, like water moving downhill through a series of connected tanks.</p>
+      <p>It matters to separate these layers because most people experience their reaction as one single, instant event — "I got angry" — when really it was the tail end of six earlier steps they never noticed. Once you can name which layer is doing the work in a given moment, you gain the ability to intervene at the right point instead of fighting the reaction after it has already left your mouth.</p>
+      <div class="callout">
+        <span class="callout-label">Common Misconception</span>
+        <p style="margin-bottom:0;">Many people believe strong feelings and free will are opposites — that once you feel something intensely, you've already lost the ability to choose. The 7 Layers framework shows the opposite: the feeling (Layer 5) and the thought about the feeling (Layer 6) both happen automatically, but Layer 7 — the Pause Button — sits after both of them. You never lose your ability to choose; you can simply forget to use it.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 03 -->
+  <section id="section-03">
+    <div class="section-inner">
+      <span class="section-label">Section 03</span>
+      <h2>The Core Framework: 7 Layers, In Order</h2>
+      <p>Tap each layer below to open its full explanation. They are listed in the exact order they happen inside you — from the moment you were formed, down to the split second before you speak.</p>
+      <div class="step-diagram" id="step-diagram">
+
+        <div class="step-item" tabindex="0" role="button" aria-expanded="false" data-step="0">
+          <div class="step-head"><div class="step-num">1</div><div class="step-title"><h3>The Divine Blueprint</h3><span>Built-in Protection</span></div><div class="step-chevron">▾</div></div>
+          <div class="step-body"><p>This is the basic "software" God installed in every human being to keep them alive and safe, long before any habit or memory was formed. Your automatic blink when something flies at your face, the urge to pull your hand off a hot stove, and your built-in desire to love and belong with other people — all of it lives here. It is the floor everyone starts on, believer or not, and it is not something you built or chose. It's simply how God made a human body and soul from the beginning.</p></div>
+        </div>
+        <div class="step-connector"></div>
+
+        <div class="step-item" tabindex="0" role="button" aria-expanded="false" data-step="1">
+          <div class="step-head"><div class="step-num">2</div><div class="step-title"><h3>The Body's Battery</h3><span>Physical State</span></div><div class="step-chevron">▾</div></div>
+          <div class="step-body"><p>God designed the body to need sleep, food, and rest — not as a weakness, but as a limit that keeps you dependent on Him and honest about your humanity. When that battery runs low — you're starving, exhausted, or sick — your body quietly shifts into survival mode before anyone has even said a word to you. Patience shrinks. Irritation rises. This is why the same comment that would roll off your back on a rested morning can feel like an attack after a sleepless night. The circumstance didn't change; your battery did.</p></div>
+        </div>
+        <div class="step-connector"></div>
+
+        <div class="step-item" tabindex="0" role="button" aria-expanded="false" data-step="2">
+          <div class="step-head"><div class="step-num">3</div><div class="step-title"><h3>Your Life's Backpack</h3><span>Habits & Memories</span></div><div class="step-chevron">▾</div></div>
+          <div class="step-body"><p>This is the sum of your unique story — your upbringing, your memories, the habits you built without even trying. Picture it like a backpack you've been filling since childhood, and you carry it everywhere, even though you rarely look inside. The instant something happens, this backpack opens automatically and compares the new moment to everything already stored inside it, deciding in a flash whether this feels safe or familiar. A raised voice might mean nothing to one person and feel like a threat to another — not because of what just happened, but because of what's already packed inside from years ago.</p></div>
+        </div>
+        <div class="step-connector"></div>
+
+        <div class="step-item" tabindex="0" role="button" aria-expanded="false" data-step="3">
+          <div class="step-head"><div class="step-num">4</div><div class="step-title"><h3>God's Given Senses</h3><span>The Window to the World</span></div><div class="step-chevron">▾</div></div>
+          <div class="step-body"><p>This is where the outside world actually enters you. God gave you eyes to see, ears to hear, and skin to feel — the raw doorway through which every event first arrives. A sharp tone of voice, a sudden movement in the corner of your eye, the smell that pulls up an old memory: your senses grab this information first, before your mind has done anything with it at all, and pass it up the chain to the next layer.</p></div>
+        </div>
+        <div class="step-connector"></div>
+
+        <div class="step-item" tabindex="0" role="button" aria-expanded="false" data-step="4">
+          <div class="step-head"><div class="step-num">5</div><div class="step-title"><h3>The Gut Feeling</h3><span>The Internal Spark</span></div><div class="step-chevron">▾</div></div>
+          <div class="step-body"><p>Before you have time to think a single word, your body reacts — a knot in your stomach, a warm rush of excitement, a sudden tightness in your chest. This is your body's automatic chemical alarm system, firing off in response to what your senses just picked up, filtered through the backpack of Layer 3 and the battery level of Layer 2. It's like a smoke alarm: it doesn't know if the smoke is from a house fire or burnt toast. It just sounds the alarm and lets the rest of you sort out what it means.</p></div>
+        </div>
+        <div class="step-connector"></div>
+
+        <div class="step-item" tabindex="0" role="button" aria-expanded="false" data-step="5">
+          <div class="step-head"><div class="step-num">6</div><div class="step-title"><h3>The Storyteller</h3><span>The Thought</span></div><div class="step-chevron">▾</div></div>
+          <div class="step-body"><p>Now your conscious mind wakes up and tries to make sense of that sudden gut feeling by writing a quick story about it. If your battery was already low (Layer 2) and you felt a spark of anger (Layer 5), your mind might write: "They are doing this on purpose to ruin my day." This story feels like plain fact in the moment, but it's really your mind's best guess, assembled in a split second from tired nerves and an old memory. It is often wrong, or at least incomplete — yet it feels completely true while it's happening.</p></div>
+        </div>
+        <div class="step-connector"></div>
+
+        <div class="step-item" tabindex="0" role="button" aria-expanded="false" data-step="6">
+          <div class="step-head"><div class="step-num">7</div><div class="step-title"><h3>The Pause Button</h3><span>Free Will & Conscience</span></div><div class="step-chevron">▾</div></div>
+          <div class="step-body"><p>This is where God's greatest gift to human nature lives: free will. You are not a machine forced to obey every impulse that reaches this point. This is your split-second window of conscience — the place where you get to ask, "I feel angry, but is it right to speak? Should I hold my tongue, or should I act?" Every layer before this one happens automatically. This layer is the only one that is truly yours to direct, and it is the whole reason this guide exists.</p></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 04 -->
+  <section id="section-04">
+    <div class="section-inner">
+      <span class="section-label">Section 04</span>
+      <h2>How It Works: The Deep Mechanics</h2>
+      <p>The seven layers don't just sit side by side — they feed each other in a chain, and a problem in an early layer echoes all the way down to the last one. Understanding the cause-and-effect chain is what lets you intervene early instead of only fighting the fire once it reaches your mouth.</p>
+      <div class="flow-wrap">
+        <div class="flow-card"><strong>Low Battery (Layer 2)</strong><p class="muted" style="margin:6px 0 0; font-size:14px;">A skipped meal or missed sleep lowers your baseline patience before anything even happens.</p></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-card"><strong>Backpack Opens (Layer 3)</strong><p class="muted" style="margin:6px 0 0; font-size:14px;">An old memory of being dismissed gets triggered by a similar tone of voice today.</p></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-card"><strong>Gut Spark Intensifies (Layer 5)</strong><p class="muted" style="margin:6px 0 0; font-size:14px;">Because both earlier layers were already stacked against you, the same physical alarm now fires stronger than the event alone would justify.</p></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-card"><strong>The Story Gets Darker (Layer 6)</strong><p class="muted" style="margin:6px 0 0; font-size:14px;">Your mind writes a harsher interpretation than the facts actually support — "they always do this to me."</p></div>
+      </div>
+      <p style="margin-top:20px;">This is why the same event can produce two completely different reactions on two different days. The event (Layer 4) barely changed. What changed was the condition of Layers 2 and 3 underneath it, which then amplified everything downstream. The chart below shows how a single event's emotional intensity by the time it reaches Layer 7 depends heavily on the state of the earlier layers.</p>
+      <div class="chart-wrap">
+        <canvas id="chart-intensity" height="220" data-source="Illustrative model based on principles from cognitive-behavioral and stress-response research"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 05 -->
+  <section id="section-05">
+    <div class="section-inner">
+      <span class="section-label">Section 05</span>
+      <h2>How to Apply It Daily</h2>
+      <p>Knowing the seven layers only helps if you can catch yourself moving through them in real time. Below are six practical habits, each tied back to a specific layer from Section 03, that you can start using today.</p>
+      <div class="action-grid">
+        <div class="action-card"><span class="action-icon">🍽️</span><div class="action-title">Protect Your Battery First</div><p>Before any hard conversation, ask: have I eaten, slept, and rested? If not, delay the conversation if you can — you're negotiating with a body already in survival mode.</p><a class="applies-to-tag" href="#step-1-target">Layer 2 — Body's Battery</a></div>
+        <div class="action-card"><span class="action-icon">🎒</span><div class="action-title">Name What's in Your Backpack</div><p>When a reaction feels bigger than the moment deserves, ask: "Is this really about right now, or is an old memory riding along?" Naming it often shrinks it instantly.</p><a class="applies-to-tag" href="#step-2-target">Layer 3 — Life's Backpack</a></div>
+        <div class="action-card"><span class="action-icon">👂</span><div class="action-title">Slow Down What You Take In</div><p>When a conversation gets tense, consciously widen what your senses are noticing — their tired eyes, their tone, the whole context — not just the one sharp word that stung.</p><a class="applies-to-tag" href="#step-3-target">Layer 4 — God's Given Senses</a></div>
+        <div class="action-card"><span class="action-icon">💓</span><div class="action-title">Notice the Gut Spark Without Obeying It</div><p>The moment you feel the knot or the heat rise, simply say to yourself: "There's the spark." You don't have to act on it yet — noticing it is already a form of pausing.</p><a class="applies-to-tag" href="#step-4-target">Layer 5 — The Gut Feeling</a></div>
+        <div class="action-card"><span class="action-icon">📝</span><div class="action-title">Interrogate the Story</div><p>Ask yourself: "Is the story I just wrote the only possible explanation, or just the fastest one?" Usually there are two or three other explanations just as likely.</p><a class="applies-to-tag" href="#step-5-target">Layer 6 — The Storyteller</a></div>
+        <div class="action-card"><span class="action-icon">✋</span><div class="action-title">Physically Mark the Pause</div><p>Build a small physical habit — one slow breath, a hand on the table, silently counting to five — that reminds your body it's time to use Layer 7 before your mouth moves.</p><a class="applies-to-tag" href="#step-6-target">Layer 7 — The Pause Button</a></div>
+      </div>
+      <div class="checklist-box">
+        <h4>Quick-Start Checklist</h4>
+        <ul>
+          <li>Check your battery before hard conversations</li>
+          <li>Name the backpack memory that might be riding along</li>
+          <li>Widen what your senses are actually taking in</li>
+          <li>Notice the gut spark without obeying it instantly</li>
+          <li>Question your first story about what happened</li>
+          <li>Build one physical cue that marks the pause</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 06 -->
+  <section id="section-06">
+    <div class="section-inner">
+      <span class="section-label">Section 06</span>
+      <h2>Benefits & Consequences</h2>
+      <p>Learning to recognize these seven layers changes real outcomes — in your relationships, your leadership, and your own peace of mind. Ignoring them carries a cost too, one that tends to compound quietly over years.</p>
+      <div class="bc-grid">
+        <div class="bc-card bc-good"><h4>When You Use the Pause</h4><ul>
+          <li>Fewer words you have to walk back or apologize for later</li>
+          <li>Relationships that feel safer because your reactions become predictable</li>
+          <li>A clearer conscience, since you're acting from choice, not impulse</li>
+          <li>Growing trust from people who see you regulate yourself under pressure</li>
+        </ul></div>
+        <div class="bc-card bc-bad"><h4>When the Pause Gets Skipped</h4><ul>
+          <li>Words said in anger that damage trust long after the anger fades</li>
+          <li>A pattern of reacting the same way to different people, for the same old reasons</li>
+          <li>Relationships built on walking on eggshells around your reactions</li>
+          <li>A growing sense of regret that erodes self-respect over time</li>
+        </ul></div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chart-outcomes" height="220" data-source="Illustrative composite based on established findings in emotional regulation research"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 07 -->
+  <section id="section-07">
+    <div class="section-inner">
+      <span class="section-label">Section 07</span>
+      <h2>Dos & Don'ts</h2>
+      <div class="dd-grid">
+        <div class="dd-col dd-do"><h4>Do</h4>
+          <div class="dd-item"><strong>Do check your battery before a hard talk.</strong><span>Because a tired body reacts to everything as a bigger threat than it is.</span></div>
+          <div class="dd-item"><strong>Do name the layer you're in out loud, even just to yourself.</strong><span>Because naming a process interrupts autopilot and reopens your choice.</span></div>
+          <div class="dd-item"><strong>Do build one small physical pause habit.</strong><span>Because a body cue is faster and more reliable than trying to "think calmer" in the moment.</span></div>
+        </div>
+        <div class="dd-col dd-dont"><h4>Don't</h4>
+          <div class="dd-item"><strong>Don't trust the first story your mind writes.</strong><span>Because Layer 6's story is often shaped more by fatigue and old memories than by what actually happened.</span></div>
+          <div class="dd-item"><strong>Don't treat a strong gut feeling as proof you're right.</strong><span>Because Layer 5 is a chemical alarm, not a verdict — it signals intensity, not truth.</span></div>
+          <div class="dd-item"><strong>Don't wait until you're already speaking to look for the pause.</strong><span>Because by then Layer 7's window has usually already closed.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 08 -->
+  <section id="section-08">
+    <div class="section-inner">
+      <span class="section-label">Section 08</span>
+      <h2>Biblical Examples: Real People Who Lived This Pattern</h2>
+      <div class="story-grid">
+        <div class="story-card">
+          <div class="story-card-header"><span class="story-avatar">👑</span><span class="story-name">David</span><span class="story-trait">The Restrained Sword</span></div>
+          <p class="story-hook">Twice he had the chance to kill the man hunting him, with witnesses urging him on. He chose the pause instead.</p>
+          <button class="story-toggle" aria-expanded="false">Read their story →</button>
+          <div class="story-full"><p>David spent years being hunted by King Saul, a man consumed by jealousy who wanted him dead. In 1 Samuel 24, David found Saul alone and vulnerable in a cave, close enough to kill with a single blow, and his own men whispered that this was surely God's timing to end the chase. Every layer of David's body was primed for action: exhaustion from years on the run (Layer 2), a backpack full of betrayal and near-death encounters (Layer 3), the sight of his enemy defenseless right in front of him (Layer 4), and almost certainly a surge of adrenaline and vindication in his chest (Layer 5). His men had already written the story for him — "this is the day the Lord said He would deliver your enemy into your hand" — and it would have been easy to agree. Instead, David used his Pause Button. He cut a piece of Saul's robe instead of striking him, and afterward his own conscience troubled him even for that much. He chose restraint again later in 1 Samuel 26, sparing Saul's life a second time when he could easily have ended it. David's pattern shows that the size of the provocation does not determine the outcome — the pause does. He had every layer screaming for action, and he still chose to hold his hand, trusting God's timing over his own impulse.</p></div>
+        </div>
+        <div class="story-card">
+          <div class="story-card-header"><span class="story-avatar">🕊️</span><span class="story-name">Joseph</span><span class="story-trait">Grace Over Vengeance</span></div>
+          <p class="story-hook">Sold into slavery by his own brothers, he later held their lives in his hands. He chose forgiveness instead.</p>
+          <button class="story-toggle" aria-expanded="false">Read their story →</button>
+          <div class="story-full"><p>Joseph's brothers threw him into a pit, sold him into slavery, and lied to their father that he was dead. Years later, after Joseph rose to power in Egypt, those same brothers came to him during a famine, needing grain to survive, not knowing the powerful official standing before them was the brother they had betrayed. Genesis 42 through 45 describes Joseph weeping repeatedly as he wrestled with what to do — his backpack (Layer 3) carried real trauma, and his senses (Layer 4) were taking in the very faces that had once sold him out. His gut feeling (Layer 5) was clearly overwhelming; the text says he had to leave the room to weep more than once before he could face them again. Yet when he finally revealed himself, his words were not vengeance but comfort: "Ye thought evil against me, but God meant it unto good." Joseph's story shows that even a legitimate, painful backpack does not have to dictate the final action. He used the years between the pit and the palace to process his layers fully, so that when the moment for a decision finally came, his Pause Button led him to grace rather than the punishment he was fully entitled to deliver.</p></div>
+        </div>
+        <div class="story-card">
+          <div class="story-card-header"><span class="story-avatar">🔥</span><span class="story-name">Moses</span><span class="story-trait">The Cost of Skipping the Pause</span></div>
+          <p class="story-hook">A leader worn thin by a complaining crowd struck a rock in anger — and paid for it for the rest of his life.</p>
+          <button class="story-toggle" aria-expanded="false">Read their story →</button>
+          <div class="story-full"><p>Numbers 20 tells a sobering counter-example. After decades of leading a difficult, complaining nation through the wilderness, Moses faced yet another crisis: no water, and a crowd once again blaming him for it. His battery (Layer 2) was almost certainly depleted after years of relentless leadership pressure. His backpack (Layer 3) was full of this exact complaint, repeated so many times it had worn a groove in him. When his senses (Layer 4) took in the crowd's anger yet again, his gut spark (Layer 5) clearly ignited into real frustration, and the story his mind wrote (Layer 6) seems to have been something like, "I have to prove something to these people myself." God had instructed him to simply speak to a rock to bring forth water. Instead, in the heat of the moment, Moses struck the rock twice with his staff, and in his anger said, "Must we fetch you water out of this rock?" — taking credit that belonged to God alone. The consequence was severe: God told him that because of this one moment, he would not enter the Promised Land he had spent his life working toward. Moses's story is not included to shame him, but to show plainly how real the stakes of Layer 7 are. A lifetime of faithful leadership does not exempt anyone from what happens when the pause gets skipped even once at the wrong moment.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 09 -->
+  <section id="section-09">
+    <div class="section-inner">
+      <span class="section-label">Section 09</span>
+      <h2>Ministries & Organizations That Teach This Pattern</h2>
+      <p>While no single organization built this exact seven-layer language, several well-known Christian ministries have spent decades building practical systems around the same underlying truth: the gap between stimulus and response is where growth happens.</p>
+      <div class="story-grid">
+        <div class="story-card">
+          <div class="story-card-header"><span class="story-avatar">🏡</span><span class="story-name">Focus on the Family</span><span class="story-trait">Family Communication Systems</span></div>
+          <p class="story-hook">Decades of counseling resources built specifically around the pause between a parent's frustration and a parent's words.</p>
+          <button class="story-toggle" aria-expanded="false">Read their story →</button>
+          <div class="story-full"><p>Focus on the Family has spent decades producing counseling resources, radio broadcasts, and parenting materials aimed squarely at the moment a tired, stressed parent is about to say something they'll regret to a child. Their materials repeatedly teach a version of the same layered awareness this guide describes: check your own exhaustion and stress level before assuming a child's behavior is the real problem, notice the emotional spike before reacting to it, and build a physical habit — stepping away, taking a breath, praying briefly — before responding. Their broader body of work consistently frames self-control not as suppressing emotion but as recognizing it early enough to choose a wiser response, which is the same principle carried by Layer 7 in this guide. Countless parents who have gone through their materials report the same practical result: fewer explosive moments they later have to apologize for, and a calmer home simply from learning to notice the gap before reacting inside it.</p></div>
+        </div>
+        <div class="story-card">
+          <div class="story-card-header"><span class="story-avatar">🤝</span><span class="story-name">Celebrate Recovery</span><span class="story-trait">Naming the Backpack</span></div>
+          <p class="story-hook">A recovery ministry built almost entirely around helping people see the old hurts driving their present reactions.</p>
+          <button class="story-toggle" aria-expanded="false">Read their story →</button>
+          <div class="story-full"><p>Celebrate Recovery, a Christ-centered recovery program that began at Saddleback Church and has since spread to churches worldwide, is built around helping people identify the "hurts, habits, and hang-ups" driving their present-day reactions — language that maps closely onto what this guide calls the Life's Backpack in Layer 3. Participants work through structured steps that ask them to honestly name past wounds and the patterns those wounds created, precisely so those old memories stop hijacking present reactions without anyone noticing. The program's small-group structure gives people a safe space to practice pausing and reflecting rather than reacting, session after session, until the pattern becomes more natural. Thousands of participants over the ministry's history have described the same core shift: learning to recognize that a present-day overreaction is often an old wound speaking loudly, not the current moment itself, which is the exact insight the backpack layer is meant to surface.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 10 -->
+  <section id="section-10">
+    <div class="section-inner">
+      <span class="section-label">Section 10</span>
+      <h2>Test Your Understanding</h2>
+      <p>15 questions, one at a time. Your score updates as you go.</p>
+      <div id="quiz-stepper">
+        <div id="quiz-progress-bar">
+          <span id="quiz-progress-text">Question <span id="quiz-current-num">1</span> of 15</span>
+          <span class="quiz-progress-sep">·</span>
+          <span id="quiz-score-display">Score: <span id="quiz-score">0</span>/15</span>
+        </div>
+        <div id="quiz-card-viewport">
+
+          <div class="quiz-card" data-question="0" data-tests-id="section-03" data-tests-label="Layer 1 — The Divine Blueprint">
+            <p class="quiz-q-text">Which layer includes automatic reflexes like blinking, and the built-in desire to connect with others?</p>
+            <div class="quiz-options">
+              <button class="quiz-option" data-correct="true">The Divine Blueprint</button>
+              <button class="quiz-option">The Body's Battery</button>
+              <button class="quiz-option">The Storyteller</button>
+              <button class="quiz-option">The Pause Button</button>
+            </div>
+            <div class="quiz-explanation" hidden>The Divine Blueprint is the built-in protection God pre-installed in everyone, including reflexes and the desire to belong.</div>
+          </div>
+
+          <div class="quiz-card" data-question="1" data-tests-id="section-03" data-tests-label="Layer 2 — The Body's Battery">
+            <p class="quiz-q-text">Why does skipping meals or sleep make you more likely to react badly to something small?</p>
+            <div class="quiz-options">
+              <button class="quiz-option" data-correct="true">A low physical battery puts the body into survival mode, lowering patience</button>
+              <button class="quiz-option">It has no real effect on emotional reactions</button>
+              <button class="quiz-option">It only affects physical strength, not mood</button>
+              <button class="quiz-option">It permanently damages the backpack layer</button>
+            </div>
+            <div class="quiz-explanation" hidden>A depleted Body's Battery shifts you into survival mode, shrinking patience before anyone even speaks to you.</div>
+          </div>
+
+          <div class="quiz-card" data-question="2" data-tests-id="section-03" data-tests-label="Layer 3 — Life's Backpack">
+            <p class="quiz-q-text">What does the "Life's Backpack" layer actually do the moment something happens?</p>
+            <div class="quiz-options">
+              <button class="quiz-option" data-correct="true">It compares the new moment to past memories to decide if it feels safe or familiar</button>
+              <button class="quiz-option">It blocks all incoming sensory information</button>
+              <button class="quiz-option">It generates a chemical gut reaction directly</button>
+              <button class="quiz-option">It replaces free will entirely</button>
+            </div>
+            <div class="quiz-explanation" hidden>The backpack acts as an automatic filter, instantly comparing new events to your stored memories and habits.</div>
+          </div>
+
+          <div class="quiz-card" data-question="3" data-tests-id="section-03" data-tests-label="Layer 4 — God's Given Senses">
+            <p class="quiz-q-text">Which layer is described as "the window to the world," where outside events first enter you?</p>
+            <div class="quiz-options">
+              <button class="quiz-option" data-correct="true">God's Given Senses</button>
+              <button class="quiz-option">The Gut Feeling</button>
+              <button class="quiz-option">The Storyteller</button>
+              <button class="quiz-option">The Divine Blueprint</button>
+            </div>
+            <div class="quiz-explanation" hidden>Your senses — sight, hearing, touch — are the doorway through which every event first enters before anything else happens.</div>
+          </div>
+
+          <div class="quiz-card" data-question="4" data-tests-id="section-03" data-tests-label="Layer 5 — The Gut Feeling">
+            <p class="quiz-q-text">The "Gut Feeling" layer is best compared to which everyday object in this guide?</p>
+            <div class="quiz-options">
+              <button class="quiz-option" data-correct="true">A smoke alarm that can't tell burnt toast from a real fire</button>
+              <button class="quiz-option">A backpack you carry your whole life</button>
+              <button class="quiz-option">A pipe hidden inside a wall</button>
+              <button class="quiz-option">A judge delivering a final verdict</button>
+            </div>
+            <div class="quiz-explanation" hidden>The gut feeling is described as an automatic chemical alarm system — like a smoke alarm, it signals intensity but doesn't know the real cause.</div>
+          </div>
+
+          <div class="quiz-card" data-question="5" data-tests-id="section-03" data-tests-label="Layer 6 — The Storyteller">
+            <p class="quiz-q-text">Why is the "Storyteller" layer risky to fully trust in the moment?</p>
+            <div class="quiz-options">
+              <button class="quiz-option" data-correct="true">It writes a quick explanation for the gut feeling that often feels true but may be incomplete or wrong</button>
+              <button class="quiz-option">It never activates unless you are calm</button>
+              <button class="quiz-option">It only occurs after Layer 7</button>
+              <button class="quiz-option">It is always more accurate than facts</button>
+            </div>
+            <div class="quiz-explanation" hidden>The Storyteller assembles a fast explanation from fatigue and old memories, which can feel true in the moment while being incomplete.</div>
+          </div>
+
+          <div class="quiz-card" data-question="6" data-tests-id="section-03" data-tests-label="Layer 7 — The Pause Button">
+            <p class="quiz-q-text">What makes Layer 7, the Pause Button, different from all the layers before it?</p>
+            <div class="quiz-options">
+              <button class="quiz-option" data-correct="true">It's the one layer where free will actually lets you choose your response</button>
+              <button class="quiz-option">It happens automatically, just like the others</button>
+              <button class="quiz-option">It occurs before your senses take anything in</button>
+              <button class="quiz-option">It cannot be influenced by any earlier layer</button>
+            </div>
+            <div class="quiz-explanation" hidden>Every layer before the Pause Button happens automatically; Layer 7 is where free will and conscience finally get to decide.</div>
+          </div>
+
+          <div class="quiz-card" data-question="7" data-tests-id="section-04" data-tests-label="Deep Mechanics">
+            <p class="quiz-q-text">According to Section 04, why can the same event produce two very different reactions on two different days?</p>
+            <div class="quiz-options">
+              <button class="quiz-option" data-correct="true">The condition of earlier layers, like battery and backpack, changes and amplifies what follows</button>
+              <button class="quiz-option">The Divine Blueprint changes from day to day</button>
+              <button class="quiz-option">Free will has no effect on the outcome</button>
+              <button class="quiz-option">Senses only work part of the time</button>
+            </div>
+            <div class="quiz-explanation" hidden>Section 04 explains that a depleted battery or a triggered backpack memory can amplify the intensity of everything downstream.</div>
+          </div>
+
+          <div class="quiz-card" data-question="8" data-tests-id="section-05" data-tests-label="Applying It Daily">
+            <p class="quiz-q-text">Which daily habit is tied specifically to Layer 6, the Storyteller?</p>
+            <div class="quiz-options">
+              <button class="quiz-option" data-correct="true">Asking whether your first explanation is the only one, or just the fastest one</button>
+              <button class="quiz-option">Checking whether you've eaten or slept</button>
+              <button class="quiz-option">Widening what your senses are noticing</button>
+              <button class="quiz-option">Building a physical pause cue like a slow breath</button>
+            </div>
+            <div class="quiz-explanation" hidden>Section 05 links interrogating your quick story to Layer 6, since that layer is where the mind writes its fast explanation.</div>
+          </div>
+
+          <div class="quiz-card" data-question="9" data-tests-id="section-06" data-tests-label="Benefits & Consequences">
+            <p class="quiz-q-text">What is listed as a consequence of consistently skipping the pause?</p>
+            <div class="quiz-options">
+              <button class="quiz-option" data-correct="true">A pattern of reacting the same way to different people for the same old reasons</button>
+              <button class="quiz-option">Immediate improvement in relationships</button>
+              <button class="quiz-option">A permanently stronger Divine Blueprint</button>
+              <button class="quiz-option">No measurable long-term effect</button>
+            </div>
+            <div class="quiz-explanation" hidden>Section 06 lists repeating the same reactive pattern with different people as one cost of consistently skipping the pause.</div>
+          </div>
+
+          <div class="quiz-card" data-question="10" data-tests-id="section-07" data-tests-label="Dos & Don'ts">
+            <p class="quiz-q-text">Why does the guide say not to trust the first story your mind writes?</p>
+            <div class="quiz-options">
+              <button class="quiz-option" data-correct="true">Because it's often shaped more by fatigue and old memories than by what actually happened</button>
+              <button class="quiz-option">Because your mind never writes stories</button>
+              <button class="quiz-option">Because it happens after you've already spoken</button>
+              <button class="quiz-option">Because it's controlled entirely by other people</button>
+            </div>
+            <div class="quiz-explanation" hidden>Section 07 warns that the Storyteller's first draft is shaped by fatigue and past wounds, not necessarily by present facts.</div>
+          </div>
+
+          <div class="quiz-card" data-question="11" data-tests-id="section-08" data-tests-label="Biblical Examples">
+            <p class="quiz-q-text">In 1 Samuel 24, what did David do instead of killing Saul when he had the clear chance?</p>
+            <div class="quiz-options">
+              <button class="quiz-option" data-correct="true">He cut a piece of Saul's robe and let him go unharmed</button>
+              <button class="quiz-option">He immediately struck Saul down</button>
+              <button class="quiz-option">He asked his men to do it instead</button>
+              <button class="quiz-option">He fled the cave without doing anything</button>
+            </div>
+            <div class="quiz-explanation" hidden>David used the Pause Button, choosing restraint and only cutting a piece of Saul's robe rather than taking his life.</div>
+          </div>
+
+          <div class="quiz-card" data-question="12" data-tests-id="section-08" data-tests-label="Biblical Examples">
+            <p class="quiz-q-text">What was the consequence Moses faced after striking the rock in anger in Numbers 20?</p>
+            <div class="quiz-options">
+              <button class="quiz-option" data-correct="true">He was told he would not enter the Promised Land</button>
+              <button class="quiz-option">He was made king over Israel</button>
+              <button class="quiz-option">Nothing changed for him</button>
+              <button class="quiz-option">He was given double the water supply</button>
+            </div>
+            <div class="quiz-explanation" hidden>Because Moses skipped the pause and struck the rock in anger instead of speaking to it as instructed, he was told he would not enter the Promised Land.</div>
+          </div>
+
+          <div class="quiz-card" data-question="13" data-tests-id="section-09" data-tests-label="Ministries Teaching It">
+            <p class="quiz-q-text">Which ministry's core language of "hurts, habits, and hang-ups" closely maps to the Life's Backpack layer?</p>
+            <div class="quiz-options">
+              <button class="quiz-option" data-correct="true">Celebrate Recovery</button>
+              <button class="quiz-option">Focus on the Family</button>
+              <button class="quiz-option">Neither ministry addresses this</button>
+              <button class="quiz-option">Both address the Divine Blueprint only</button>
+            </div>
+            <div class="quiz-explanation" hidden>Celebrate Recovery's language of hurts, habits, and hang-ups closely mirrors the guide's Life's Backpack layer.</div>
+          </div>
+
+          <div class="quiz-card" data-question="14" data-tests-id="section-11" data-tests-label="Key Takeaway">
+            <p class="quiz-q-text">What is the single most important shift this guide wants you to make?</p>
+            <div class="quiz-options">
+              <button class="quiz-option" data-correct="true">Learning to recognize each layer in real time so you can use the Pause Button on purpose</button>
+              <button class="quiz-option">Learning to suppress all emotion permanently</button>
+              <button class="quiz-option">Learning to avoid difficult people entirely</button>
+              <button class="quiz-option">Learning to ignore your body's physical state</button>
+            </div>
+            <div class="quiz-explanation" hidden>The guide's core aim is recognition in real time — naming each layer so the Pause Button becomes a genuine, active choice rather than an afterthought.</div>
+          </div>
+
+        </div>
+        <div id="quiz-nav">
+          <button id="quiz-prev-btn" class="quiz-nav-btn" disabled>Previous</button>
+          <button id="quiz-next-btn" class="quiz-nav-btn quiz-nav-btn-primary" disabled>Next</button>
+        </div>
+      </div>
+      <div id="quiz-complete">
+        <p class="muted">Quiz Complete</p>
+        <div class="final-score" id="final-score">0/15</div>
+        <p class="muted" id="final-message"></p>
+        <div id="review-list"></div>
+        <button id="retake-btn">Retake Quiz</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 11 -->
+  <section id="section-11">
+    <div class="section-inner">
+      <span class="section-label">Section 11</span>
+      <h2>Key Takeaways</h2>
+      <div class="takeaway-banner">
+        <div class="takeaway-item"><div class="takeaway-num">1</div><p>Every action or word passes through seven layers first — your battery, backpack, senses, gut, and story all shape it before you ever speak. Naming the layer you're in interrupts autopilot.</p></div>
+        <div class="takeaway-item"><div class="takeaway-num">2</div><p>Strong feelings are not verdicts. The gut feeling and the story your mind writes are automatic, fast, and often incomplete — they deserve a second look, not blind obedience.</p></div>
+        <div class="takeaway-item"><div class="takeaway-num">3</div><p>The Pause Button is God's gift of free will, and it is always available — even David and Moses show that the size of the provocation never removes your ability to choose, only your willingness to use it.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 12 -->
+  <section id="section-12">
+    <div class="section-inner">
+      <span class="section-label">Section 12</span>
+      <h2>Disclaimer & Sources</h2>
+      <div class="disclaimer-card">
+        <p>This guide is intended for spiritual and educational reflection, not as a substitute for professional counseling, medical care, or crisis support. If you are struggling with anger, trauma, or emotional distress that feels unmanageable, please speak with a licensed counselor, pastor, or medical professional.</p>
+        <p>Scripture quotations are from the King James Version (KJV).</p>
+        <ul>
+          <li>The Holy Bible, King James Version — 1 Samuel 24; 1 Samuel 26; Genesis 42–45; Numbers 20; Proverbs 25:28; James 1:19.</li>
+          <li>American Psychological Association. "Stress in America" survey series, 2023.</li>
+          <li>Based on established principles in cognitive-behavioral and stress-response research regarding emotional regulation.</li>
+          <li>Focus on the Family — publicly available parenting and family counseling resources.</li>
+          <li>Celebrate Recovery — publicly available program materials and testimonies.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div id="float-pill">
+  <svg id="pill-ring" viewBox="0 0 36 36">
+    <path d="M18 2 a 16 16 0 0 1 0 32 a 16 16 0 0 1 0 -32" fill="none" stroke="var(--border)" stroke-width="3"></path>
+    <path id="pill-ring-fill" d="M18 2 a 16 16 0 0 1 0 32 a 16 16 0 0 1 0 -32" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="100.5" stroke-dashoffset="100.5"></path>
+  </svg>
+  <span id="pill-text">0% · Hero</span>
+</div>
+<button id="back-to-top" aria-label="Back to top">↑</button>
+
+<script>
+window.addEventListener('load', function(){
+
+  // ---------- Sidebar toggle ----------
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sb-overlay');
+  const menuBtn = document.getElementById('menu-btn');
+  function openSidebar(){ sidebar.classList.add('open'); overlay.classList.add('visible'); }
+  function closeSidebar(){ sidebar.classList.remove('open'); overlay.classList.remove('visible'); }
+  menuBtn.addEventListener('click', function(){ sidebar.classList.contains('open') ? closeSidebar() : openSidebar(); });
+  overlay.addEventListener('click', closeSidebar);
+
+  document.getElementById('sb-nav').addEventListener('click', function(e){
+    const link = e.target.closest('a[href]');
+    if(!link) return;
+    const href = link.getAttribute('href');
+    if(href && href[0] === '#'){
+      e.preventDefault();
+      const target = document.getElementById(href.slice(1));
+      if(target){
+        const offset = 64;
+        const top = target.getBoundingClientRect().top + window.pageYOffset - offset;
+        window.scrollTo({top, behavior:'smooth'});
+      }
+      if(window.innerWidth <= 860) closeSidebar();
+    }
+  });
+
+  // ---------- Reading bar + progress + scroll spy + pill ----------
+  const fill = document.getElementById('reading-bar-fill');
+  const sbFill = document.getElementById('sb-progress-fill');
+  const sbPct = document.getElementById('sb-progress-pct');
+  const pill = document.getElementById('float-pill');
+  const pillRingFill = document.getElementById('pill-ring-fill');
+  const pillText = document.getElementById('pill-text');
+  const backToTop = document.getElementById('back-to-top');
+  const topbarTitle = document.getElementById('topbar-title');
+  const guideTitle = "The 7 Layers Before We Act or Speak";
+  const sections = Array.from(document.querySelectorAll('main section[id]'));
+  const sbLinks = Array.from(document.querySelectorAll('.sb-link'));
+
+  function updateProgress(){
+    const scrolled = window.scrollY;
+    const total = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = total > 0 ? Math.round((scrolled/total)*100) : 0;
+    fill.style.width = pct + '%';
+    sbFill.style.width = pct + '%';
+    sbPct.textContent = pct + '%';
+    const offset = 100.5 - (100.5 * pct/100);
+    pillRingFill.setAttribute('stroke-dashoffset', offset);
+
+    pill.classList.toggle('visible', scrolled > 80);
+    backToTop.classList.toggle('visible', scrolled > 400);
+
+    let current = null;
+    for(const sec of sections){
+      const rect = sec.getBoundingClientRect();
+      if(rect.top <= 120) current = sec;
+    }
+    if(current){
+      sbLinks.forEach(l => l.classList.toggle('active', l.dataset.sectionId === current.id));
+      const activeLink = sbLinks.find(l => l.dataset.sectionId === current.id);
+      const name = activeLink ? activeLink.querySelector('.sb-link-text').textContent : guideTitle;
+      topbarTitle.textContent = pct < 3 ? guideTitle : name;
+      pillText.textContent = pct + '% · ' + (pct < 3 ? 'Hero' : name);
+    } else {
+      topbarTitle.textContent = guideTitle;
+      pillText.textContent = pct + '% · Hero';
+    }
+  }
+  window.addEventListener('scroll', updateProgress);
+  updateProgress();
+
+  backToTop.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+
+  // ---------- Reading time ----------
+  function calcReadTime(el){
+    const words = (el.innerText || '').trim().split(/\s+/).filter(Boolean).length;
+    return Math.max(1, Math.round(words/250));
+  }
+  const mainEl = document.getElementById('main');
+  const rtEl = document.getElementById('total-read-time');
+  if(mainEl && rtEl) rtEl.textContent = '⏱ ~' + calcReadTime(mainEl) + ' min read';
+  sections.forEach(function(sec){
+    const timeEl = document.getElementById('time-' + sec.id);
+    if(timeEl) timeEl.textContent = '~' + calcReadTime(sec) + 'm';
+  });
+
+  // ---------- Step accordion (Section 03) ----------
+  document.querySelectorAll('.step-item').forEach(function(item){
+    function toggle(){
+      const body = item.querySelector('.step-body');
+      const isOpen = body.classList.toggle('open');
+      item.setAttribute('aria-expanded', isOpen);
+    }
+    item.addEventListener('click', toggle);
+    item.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggle(); }
+    });
+  });
+
+  // ---------- Story card toggles (Sections 08/09) ----------
+  document.querySelectorAll('.story-toggle').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      const full = btn.nextElementSibling;
+      const isOpen = full.classList.toggle('open');
+      btn.setAttribute('aria-expanded', isOpen);
+      btn.textContent = isOpen ? '↑ Collapse' : 'Read their story →';
+      btn.closest('.story-card').classList.toggle('open', isOpen);
+    });
+  });
+
+  // ---------- Search ----------
+  const searchIndex = sections.map(function(sec){
+    return { id: sec.id, title: sec.querySelector('h2') ? sec.querySelector('h2').textContent : sec.id, text: sec.innerText.toLowerCase() };
+  });
+  const searchInput = document.getElementById('search-input');
+  const searchResults = document.getElementById('search-results');
+  searchInput.addEventListener('input', function(){
+    const q = searchInput.value.trim().toLowerCase();
+    if(!q){ searchResults.classList.remove('visible'); searchResults.innerHTML=''; return; }
+    const matches = searchIndex.filter(function(s){ return s.title.toLowerCase().includes(q) || s.text.includes(q); }).slice(0,8);
+    searchResults.innerHTML = matches.length ? matches.map(function(m){
+      return '<div class="search-result" data-target="'+m.id+'">'+m.title+'</div>';
+    }).join('') : '<div class="search-result">No results</div>';
+    searchResults.classList.add('visible');
+  });
+  searchResults.addEventListener('click', function(e){
+    const r = e.target.closest('.search-result');
+    if(!r || !r.dataset.target) return;
+    const target = document.getElementById(r.dataset.target);
+    if(target){
+      const top = target.getBoundingClientRect().top + window.pageYOffset - 64;
+      window.scrollTo({top, behavior:'smooth'});
+    }
+    searchResults.classList.remove('visible');
+    searchInput.value='';
+  });
+  document.addEventListener('click', function(e){
+    if(!e.target.closest('#search-wrap')) searchResults.classList.remove('visible');
+  });
+
+  // ---------- Listen aloud ----------
+  const listenBtn = document.getElementById('listen-btn');
+  if('speechSynthesis' in window){
+    let speaking = false;
+    listenBtn.addEventListener('click', function(){
+      if(speaking){
+        window.speechSynthesis.cancel();
+        speaking = false;
+        listenBtn.classList.remove('active');
+        return;
+      }
+      let startSec = sections[0];
+      for(const sec of sections){
+        const rect = sec.getBoundingClientRect();
+        if(rect.top <= 130) startSec = sec;
+      }
+      const idx = sections.indexOf(startSec);
+      const textToRead = sections.slice(idx).map(function(s){ return s.innerText; }).join('. ');
+      const utter = new SpeechSynthesisUtterance(textToRead);
+      utter.rate = 0.95;
+      utter.onend = function(){ speaking=false; listenBtn.classList.remove('active'); };
+      window.speechSynthesis.speak(utter);
+      speaking = true;
+      listenBtn.classList.add('active');
+    });
+  } else {
+    listenBtn.style.display = 'none';
+  }
+
+  // ---------- Print ----------
+  document.getElementById('print-btn').addEventListener('click', function(){ window.print(); });
+
+  // ---------- Charts ----------
+  const ctx1 = document.getElementById('chart-intensity');
+  if(ctx1){
+    new Chart(ctx1, {
+      type:'bar',
+      data:{ labels:['Rested & Calm', 'Tired, No History', 'Rested, Old Wound Triggered', 'Tired & Old Wound Triggered'],
+        datasets:[{ label:'Reaction Intensity Reaching Layer 7', data:[20,45,55,90],
+          backgroundColor:['rgba(101,163,13,0.7)','rgba(240,180,41,0.7)','rgba(37,99,235,0.7)','rgba(220,38,38,0.75)'] }]},
+      options:{ responsive:true, plugins:{legend:{display:false}}, scales:{ y:{ beginAtZero:true, max:100, ticks:{color:'#8b91a3'}, grid:{color:'rgba(255,255,255,0.06)'} }, x:{ ticks:{color:'#8b91a3', font:{size:10}}, grid:{display:false} } } }
+    });
+  }
+  const ctx2 = document.getElementById('chart-outcomes');
+  if(ctx2){
+    new Chart(ctx2, {
+      type:'line',
+      data:{ labels:['Week 1','Week 4','Week 8','Week 12','Week 16'],
+        datasets:[
+          { label:'Practicing the Pause', data:[40,55,68,80,90], borderColor:'#65a30d', backgroundColor:'rgba(101,163,13,0.15)', tension:0.35, fill:true },
+          { label:'Skipping the Pause', data:[40,32,25,18,12], borderColor:'#dc2626', backgroundColor:'rgba(220,38,38,0.12)', tension:0.35, fill:true }
+        ]},
+      options:{ responsive:true, plugins:{legend:{labels:{color:'#8b91a3'}}}, scales:{ y:{ ticks:{color:'#8b91a3'}, grid:{color:'rgba(255,255,255,0.06)'}, title:{display:true,text:'Relationship Trust',color:'#8b91a3'} }, x:{ ticks:{color:'#8b91a3'}, grid:{display:false} } } }
+    });
+  }
+
+  // ---------- Quiz ----------
+  const quizCards = Array.from(document.querySelectorAll('#quiz-card-viewport .quiz-card'));
+  let quizCurrent = 0;
+  let answered = new Array(15).fill(null);
+  let selectedIndexes = new Array(15).fill(null);
+  let missed = new Array(15).fill(null);
+
+  function updateScoreDisplay(){
+    const correct = answered.filter(function(a){return a==='correct';}).length;
+    document.getElementById('quiz-score').textContent = correct;
+  }
+
+  function renderQuizCard(i){
+    quizCards.forEach(function(c, idx){ c.hidden = idx !== i; });
+    document.getElementById('quiz-current-num').textContent = i+1;
+    document.getElementById('quiz-prev-btn').disabled = i === 0;
+    const card = quizCards[i];
+    const isAnswered = answered[i] !== null;
+    const nextBtn = document.getElementById('quiz-next-btn');
+    nextBtn.disabled = !isAnswered;
+    nextBtn.textContent = i === 14 ? 'Finish' : 'Next';
+    const opts = Array.from(card.querySelectorAll('.quiz-option'));
+    opts.forEach(function(o){ o.classList.remove('selected','correct','wrong'); o.disabled = isAnswered; });
+    if(isAnswered){
+      card.querySelector('.quiz-option[data-correct="true"]').classList.add('correct');
+      const selIdx = selectedIndexes[i];
+      if(selIdx !== null && answered[i] === 'wrong') opts[selIdx].classList.add('selected','wrong');
+    }
+  }
+
+  function selectQuizOption(card, optBtn){
+    const i = Number(card.dataset.question);
+    if(answered[i] !== null) return;
+    const opts = Array.from(card.querySelectorAll('.quiz-option'));
+    selectedIndexes[i] = opts.indexOf(optBtn);
+    const correctOpt = card.querySelector('.quiz-option[data-correct="true"]');
+    correctOpt.classList.add('correct');
+    if(optBtn === correctOpt){
+      answered[i] = 'correct'; missed[i] = null;
+    } else {
+      optBtn.classList.add('selected','wrong');
+      answered[i] = 'wrong';
+      missed[i] = { id: card.dataset.testsId, label: card.dataset.testsLabel, q: card.querySelector('.quiz-q-text').textContent, exp: card.querySelector('.quiz-explanation').textContent };
+    }
+    opts.forEach(function(o){ o.disabled = true; });
+    updateScoreDisplay();
+    const nextBtn = document.getElementById('quiz-next-btn');
+    nextBtn.disabled = false;
+    nextBtn.textContent = i === 14 ? 'Finish' : 'Next';
+  }
+
+  document.getElementById('quiz-card-viewport').addEventListener('click', function(e){
+    const optBtn = e.target.closest('.quiz-option');
+    if(!optBtn || optBtn.disabled) return;
+    selectQuizOption(optBtn.closest('.quiz-card'), optBtn);
+  });
+
+  document.getElementById('quiz-prev-btn').addEventListener('click', function(){
+    if(quizCurrent > 0){ quizCurrent--; renderQuizCard(quizCurrent); }
+  });
+  document.getElementById('quiz-next-btn').addEventListener('click', function(){
+    if(quizCurrent === 14){
+      finishQuiz();
+    } else {
+      quizCurrent++;
+      renderQuizCard(quizCurrent);
+    }
+  });
+
+  function finishQuiz(){
+    document.getElementById('quiz-stepper').style.display = 'none';
+    const completeEl = document.getElementById('quiz-complete');
+    completeEl.classList.add('visible');
+    const correct = answered.filter(function(a){return a==='correct';}).length;
+    document.getElementById('final-score').textContent = correct + '/15';
+    const msg = correct >= 13 ? "Excellent! You clearly understand the 7 layers." : correct >= 9 ? "Good grasp — review the missed layers below." : "Worth a re-read of Section 03 before retaking.";
+    document.getElementById('final-message').textContent = msg;
+    const reviewList = document.getElementById('review-list');
+    reviewList.innerHTML = '';
+    missed.forEach(function(m){
+      if(m){
+        const div = document.createElement('div');
+        div.className = 'review-item';
+        div.innerHTML = '<strong>'+m.q+'</strong>'+m.exp;
+        reviewList.appendChild(div);
+      }
+    });
+  }
+
+  document.getElementById('retake-btn').addEventListener('click', function(){
+    answered = new Array(15).fill(null);
+    selectedIndexes = new Array(15).fill(null);
+    missed = new Array(15).fill(null);
+    quizCurrent = 0;
+    updateScoreDisplay();
+    document.getElementById('quiz-stepper').style.display = '';
+    document.getElementById('quiz-complete').classList.remove('visible');
+    renderQuizCard(0);
+  });
+
+  renderQuizCard(0);
+
+});
+</script>
+</body>
+</html>
